@@ -20,7 +20,10 @@
   --cpr-body: "Rajdhani", "Bahnschrift", "Segoe UI", sans-serif;
   --cpr-mono: "Share Tech Mono", Consolas, monospace;
   --cpr-hazard: repeating-linear-gradient(-45deg, var(--cpr-yellow) 0 10px, #111 10px 20px);
-  --cpr-cut: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  /* Angled shapes are drawn with gradients:
+     --cpr-cut-bg  : a box with the top-right and bottom-left corners cut off (18px)
+     slanted edges : a solid box plus a triangle on the right edge (see .cpr-slant) */
+  --cpr-cut-bg: linear-gradient(45deg, transparent 12.7px, var(--cpr-bg) 13.2px, var(--cpr-bg) calc(100% - 13.2px), transparent calc(100% - 12.7px));
 }
 
 /* ---------------- NPC / ENEMY STATBLOCK ---------------- */
@@ -28,19 +31,22 @@
 .statblock.cpr-character {
   font-family: var(--cpr-body);
 }
-.cpr-character .statblock-content {
-  clip-path: var(--cpr-cut);
-  border-left: 4px solid var(--cpr-red);
+/* cut corners + red stripe on the left (the stripe stops where the bottom-left corner is cut) */
+.statblock.cpr-character .statblock-content {
+  border-left: 4px solid transparent;
   background:
+    linear-gradient(to bottom left, var(--background-primary) 50%, transparent calc(50% + 0.6px)) right top / 18px 18px no-repeat,
+    linear-gradient(var(--cpr-red), var(--cpr-red)) left top / 4px calc(100% - 18px) no-repeat,
     linear-gradient(180deg, rgba(255,42,61,.08), transparent 120px),
-    var(--cpr-bg);
+    var(--cpr-cut-bg);
+  background-origin: border-box;
 }
 
 /* top & bottom bars become hazard stripes */
-.cpr-character .bar {
-  height: 7px !important;
-  background: var(--cpr-hazard) !important;
-  border: none !important;
+.statblock.cpr-character .bar {
+  height: 7px;
+  background: var(--cpr-hazard);
+  border: none;
 }
 
 /* name */
@@ -62,29 +68,28 @@
 }
 
 /* section headings: WEAPONS, CYBERWARE ... */
-.cpr-character .section-header {
+.statblock.cpr-character .section-header {
+  --cpr-slant-color: var(--cpr-red);
+  --cpr-slant: 10px;
   font-family: var(--cpr-head);
   text-transform: uppercase;
   letter-spacing: .1em;
-  color: var(--cpr-bg) !important;
-  background: var(--cpr-red);
-  padding: 1px 10px;
-  border-bottom: none !important;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  color: var(--cpr-bg);
+  padding: 1px 20px 1px 10px;
+  border-bottom: none;
   width: fit-content;
   min-width: 45%;
 }
 
 /* rules (horizontal lines) */
-.cpr-character .tapered-rule {
-  height: 2px !important;
-  background: linear-gradient(90deg, var(--cpr-red), transparent) !important;
-  clip-path: none !important;
+.statblock.cpr-character .tapered-rule {
+  height: 2px;
+  background: linear-gradient(90deg, var(--cpr-red), transparent);
 }
 
 /* STAT grid: 10 boxes */
-.cpr-character .statblock-table {
-  display: grid !important;
+.statblock.cpr-character .statblock-table {
+  display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   margin: .4em 0;
@@ -130,7 +135,7 @@
 .cpr-character .cpr-vitals > .statblock-inline-item,
 .cpr-character .cpr-armor > .statblock-inline-item { flex: 1; }
 /* hide empty boxes (e.g. no Initiative given) */
-.cpr-character .statblock-inline-item:not(:has(.line)) { display: none; }
+.cpr-character .statblock-inline-item:empty { display: none; }
 .cpr-character .cpr-vitals .line,
 .cpr-character .cpr-armor .line {
   height: 100%;
@@ -156,10 +161,10 @@
 }
 
 /* weapons / cyberware / abilities entries */
-.cpr-character .trait-name {
+.statblock.cpr-character .trait-name {
   font-family: var(--cpr-head);
   text-transform: uppercase;
-  color: var(--cpr-yellow) !important;
+  color: var(--cpr-yellow);
 }
 .cpr-character .statblock-trait-prop {
   border-left: 1px dashed var(--cpr-line);
@@ -168,10 +173,11 @@
 }
 
 /* image as a framed portrait */
-.cpr-character .image img {
+.statblock.cpr-character .image img {
   object-fit: cover;
-  clip-path: polygon(0 0, 85% 0, 100% 15%, 100% 100%, 0 100%);
-  border-radius: 0 !important;
+  border-radius: 0;
+  border: 1px solid var(--cpr-line);
+  border-top: 3px solid var(--cpr-red);
 }
 
 .cpr-character a { color: var(--cpr-cyan); }
@@ -192,9 +198,12 @@
   color: var(--cpr-text);
   font-family: var(--cpr-body);
   font-size: 15px;
-  clip-path: var(--cpr-cut);
-  border-left: 4px solid var(--cpr-accent);
-  box-shadow: 0 0 18px rgba(255,42,61,.15);
+  /* cut corners + accent stripe on the left (stops where the bottom-left corner is cut) */
+  border-left: 4px solid transparent;
+  background:
+    linear-gradient(var(--cpr-accent), var(--cpr-accent)) left top / 4px calc(100% - 18px) no-repeat,
+    var(--cpr-cut-bg);
+  background-origin: border-box;
 }
 .cpr-card[data-category="weapon"]    { --cpr-accent: var(--cpr-red); }
 .cpr-card[data-category="armor"]     { --cpr-accent: var(--cpr-yellow); }
@@ -208,7 +217,14 @@
 .cpr-card[data-category="condition"] { --cpr-accent: #ff2a3d; }
 .cpr-card__value { overflow-wrap: anywhere; }
 
-.cpr-card__stripe { height: 7px; background: var(--cpr-hazard); }
+.cpr-card__stripe {
+  /* ends at the cut top-right corner; the small triangle repaints the page background */
+  height: 7px;
+  width: calc(100% - 11px);
+  background:
+    linear-gradient(to bottom left, var(--background-primary) 50%, transparent calc(50% + 0.6px)) right top / 7px 100% no-repeat,
+    var(--cpr-hazard);
+}
 .cpr-card__body { padding: 10px 16px 14px; }
 
 .cpr-card__tag {
@@ -218,16 +234,18 @@
   text-transform: uppercase;
   color: var(--cpr-yellow);
 }
-.cpr-card__name {
-  font-family: var(--cpr-head) !important;
-  font-size: 26px !important;
+/* specific enough to beat the theme heading styles */
+.markdown-rendered .cpr-card h2.cpr-card__name,
+.cpr-card h2.cpr-card__name {
+  font-family: var(--cpr-head);
+  font-size: 26px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .05em;
-  color: #fff !important;
-  margin: 0 0 6px !important;
+  color: #fff;
+  margin: 0 0 6px;
   text-shadow: 0 0 10px color-mix(in srgb, var(--cpr-accent) 60%, transparent);
-  border: none !important;
+  border: none;
 }
 
 .cpr-card__grid {
@@ -258,16 +276,16 @@
 }
 
 .cpr-card__section {
+  --cpr-slant-color: var(--cpr-accent);
+  --cpr-slant: 8px;
   font-family: var(--cpr-head);
   text-transform: uppercase;
   letter-spacing: .1em;
   font-size: 13px;
   color: var(--cpr-bg);
-  background: var(--cpr-accent);
   width: fit-content;
-  padding: 0 10px;
+  padding: 0 18px 0 10px;
   margin-top: 10px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 .cpr-card__effects { margin: 6px 0 0; padding-left: 1.1em; }
 .cpr-card__effects li::marker { color: var(--cpr-accent); content: "▸ "; }
@@ -285,12 +303,23 @@
 /* ---------------- HOME PAGE (cssclasses: cpr-home) ---------------- */
 .cpr-home .inline-title { display: none; }
 .cpr-home .cpr-home-head {
+  --cpr-slant-color: var(--cpr-red);
+  --cpr-slant: 20px;
   font-family: var(--cpr-head);
   text-transform: uppercase;
   letter-spacing: .12em;
   color: #fff;
-  background: var(--cpr-red);
   padding: 2px 34px 2px 14px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
 }
 .cpr-home h1 { border-bottom: 2px solid var(--cpr-red); padding-bottom: 6px; }
+
+/* ---------------- SLANTED RIGHT EDGE ----------------
+   A solid box plus a triangle drawn with gradients.
+   Each element sets --cpr-slant-color and --cpr-slant (the width of the slant). */
+.statblock.cpr-character .section-header,
+.cpr-card__section,
+.cpr-home .cpr-home-head {
+  background:
+    linear-gradient(to bottom right, var(--cpr-slant-color) 50%, transparent calc(50% + 0.6px)) right top / var(--cpr-slant) 100% no-repeat,
+    linear-gradient(var(--cpr-slant-color), var(--cpr-slant-color)) left top / calc(100% - var(--cpr-slant) + 0.5px) 100% no-repeat;
+}
